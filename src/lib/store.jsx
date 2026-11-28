@@ -30,6 +30,7 @@ function upgradeState(parsed) {
     swiftCode: u.swiftCode || 'SSFICHZZXXX',
     address: u.address || '',
     countryIso: u.countryIso || 'CH',
+    email: u.id === 1 || u.email === 'admin@steinberg.example' ? 'support@steinbergswiss.com' : u.email,
   })).map((u) => {
     const { branchId, ...rest } = u;
     return rest;

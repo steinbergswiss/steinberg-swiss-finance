@@ -54,7 +54,7 @@ export default function Contact() {
                   <img src={contactIcon2} alt="" style={{ width: 28 }} />
                   <div>
                     <div className="text-bold text-ink">Contact</div>
-                    <p className="mg-0">support@steinberg.example · info@steinberg.example</p>
+                    <p className="mg-0">support@steinbergswiss.com · info@steinbergswiss.com</p>
                   </div>
                 </div>
                 <div className="flex gap-16 items-center">

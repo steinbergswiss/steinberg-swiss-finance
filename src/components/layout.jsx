@@ -105,7 +105,7 @@ export function PublicFooter() {
           <div>
             <div className="footer-title">Contact us</div>
             <ul className="footer-links">
-              <li>support@steinberg.example</li>
+              <li>support@steinbergswiss.com</li>
               <li>+1 (415) 374-7356</li>
               <li>1550 Bryant Street<br />STE 750, San Francisco, CA 94103</li>
             </ul>

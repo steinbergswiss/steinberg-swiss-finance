@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../../lib/store.jsx';
-import { adminCreateUser, adminDeleteUser, adminUpdateUser } from '../../lib/banking.js';
+import { adminCreateUser, adminDeleteUser, adminResetPassword, adminUpdateUser } from '../../lib/banking.js';
 import { formatDate } from '../../lib/format.js';
 import { compressAndUploadImage } from '../../lib/uploadImage.js';
 import { Field, Modal, UserStatusBadge, Badge, Alert } from '../../components/ui.jsx';
@@ -100,6 +100,12 @@ export default function AdminUsers() {
     apply(adminDeleteUser(state, u.id));
   };
 
+  const resetPassword = (u) => {
+    if (!window.confirm(`Reset the password for ${u.name}? A new password will be shown once.`)) return;
+    const newPassword = Math.random().toString(36).slice(2, 10);
+    apply(adminResetPassword(state, u.id, newPassword));
+  };
+
   return (
     <>
       <div className="page-title-row">
@@ -150,6 +156,7 @@ export default function AdminUsers() {
                 <td className="nowrap">{formatDate(u.createdAt, state.settings)}</td>
                 <td className="text-right nowrap">
                   <button className="btn btn-ghost btn-sm" onClick={() => open(u)}>Edit</button>{' '}
+                  <button className="btn btn-ghost btn-sm" onClick={() => resetPassword(u)}>Reset password</button>{' '}
                   <button className="btn btn-danger-soft btn-sm" onClick={() => remove(u)}>Delete</button>
                 </td>
               </tr>

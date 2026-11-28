@@ -361,6 +361,17 @@ export function adminCreateUser(state, form) {
   return { ok: true, state: next, message: 'User created successfully' };
 }
 
+export function adminResetPassword(state, userId, newPassword) {
+  const next = clone(state);
+  const user = next.users.find((u) => u.id === Number(userId));
+  if (!user) return { ok: false, errors: ['User not found.'], state };
+  const pwd = String(newPassword || '').trim();
+  if (pwd.length < 6) return { ok: false, errors: ['The password must be at least 6 characters.'], state };
+  user.password = pwd;
+  user.updatedAt = nowIso();
+  return { ok: true, state: next, message: `Password reset for ${user.name}. New password: ${pwd}` };
+}
+
 export function adminUpdateUser(state, id, form) {
   const errors = validateAdminUser(state, form, Number(id));
   if (errors.length) return { ok: false, errors, state };

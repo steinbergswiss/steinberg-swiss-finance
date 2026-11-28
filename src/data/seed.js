@@ -12,7 +12,7 @@ export function buildSeed() {
     {
       id: 1,
       name: 'Felicitas Steinberg',
-      email: 'admin@steinberg.example',
+      email: 'support@steinbergswiss.com',
       username: 'f.steinberg',
       accountNumber: '',
       countryCode: '41',
