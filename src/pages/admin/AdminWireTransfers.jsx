@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../../lib/store.jsx';
 import { approveWire, deleteWire, rejectWire, wireTransfers } from '../../lib/banking.js';
+import { sendEmail } from '../../lib/mailer.js';
 import { formatMoney, formatDate } from '../../lib/format.js';
 import { StatusBadge, Modal, KeyValue, EmptyState } from '../../components/ui.jsx';
 
@@ -14,7 +15,16 @@ export default function AdminWireTransfers() {
   const act = (fn) => (id) => {
     const label = fn === approveWire ? 'Approve' : fn === rejectWire ? 'Reject' : 'Delete';
     if (!window.confirm(`${label} wire transfer #${id}? This updates the ledger only.`)) return;
+    const t = state.transactions.find((x) => x.id === id);
+    const owner = t && userFor(t.userId);
     apply(fn(state, id));
+    if (t && owner && fn === approveWire) {
+      sendEmail({
+        to: owner.email,
+        subject: 'International wire transfer approved',
+        text: `Your wire transfer #${id} to ${t.transactionDetails?.accountHolderName || 'beneficiary'} was approved by the bank.`,
+      });
+    }
   };
 
   return (

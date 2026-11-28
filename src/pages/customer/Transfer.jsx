@@ -4,6 +4,7 @@ import { balanceFor, enabledCurrenciesFor, findUserByAccountOrEmail, submitTrans
 import { formatMoney, getSetting } from '../../lib/format.js';
 import { Field, Alert } from '../../components/ui.jsx';
 import SuccessOverlay from '../../components/SuccessOverlay.jsx';
+import { sendEmail } from '../../lib/mailer.js';
 
 export default function Transfer() {
   const { state, currentUser, apply } = useStore();
@@ -51,6 +52,19 @@ export default function Transfer() {
       ? ` Recipient: ${result.recipient.name} (${result.recipient.accountNumber}).`
       : '';
     setDone({ message: `${result.message}${who}`, debitId: result.debit.id });
+    const rec = result.recipient;
+    sendEmail({
+      to: currentUser.email,
+      subject: actionMode === '1' ? 'Transfer request submitted' : 'Transfer successful',
+      text: `You sent ${formatMoney(amountN, Number(form.currencyId), state.currencies, state.settings)} to ${rec ? rec.name : form.userAccount}.\nNote: ${form.note || '—'}\nStatus: ${actionMode === '1' ? 'pending approval' : 'completed'}`,
+    });
+    if (rec) {
+      sendEmail({
+        to: rec.email,
+        subject: 'You received a transfer',
+        text: `${currentUser.name} sent you ${formatMoney(amountN, Number(form.currencyId), state.currencies, state.settings)}.\nNote: ${form.note || '—'}\nStatus: ${actionMode === '1' ? 'pending approval' : 'credited'}`,
+      });
+    }
     setCelebrate({
       title: actionMode === '1' ? 'Transfer Request Submitted' : 'Transfer Successful',
       amount: formatMoney(amountN, Number(form.currencyId), state.currencies, state.settings),

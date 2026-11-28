@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../../lib/store.jsx';
 import { sendContactMessage } from '../../lib/banking.js';
+import { sendEmail } from '../../lib/mailer.js';
 import { Field, Alert } from '../../components/ui.jsx';
 
 import contactIcon1 from '../../assets/img/60e48054528552e62dbab0e8_icon-contact-us-01-banca-template.svg';
@@ -26,6 +27,12 @@ export default function Contact() {
     apply(result);
     setSent(true);
     setForm({ name: '', phone: '', email: '', services: '', message: '' });
+    sendEmail({
+      to: 'support@steinbergswiss.com',
+      subject: `Contact form: ${form.services || 'General'} — ${form.name}`,
+      text: `Name: ${form.name}\nPhone: ${form.phone}\nEmail: ${form.email}\nService: ${form.services || '—'}\n\n${form.message}`,
+      replyTo: form.email,
+    });
   };
 
   return (

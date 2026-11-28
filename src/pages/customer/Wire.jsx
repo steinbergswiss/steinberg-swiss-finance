@@ -4,6 +4,7 @@ import { balanceFor, enabledCurrenciesFor, submitWireTransfer } from '../../lib/
 import { formatMoney, formatDate } from '../../lib/format.js';
 import { Field, Alert, StatusBadge, Modal } from '../../components/ui.jsx';
 import SuccessOverlay from '../../components/SuccessOverlay.jsx';
+import { sendEmail } from '../../lib/mailer.js';
 
 export default function Wire() {
   const { state, currentUser, apply } = useStore();
@@ -62,6 +63,11 @@ export default function Wire() {
     }
     apply(result);
     setDone(result.message);
+    sendEmail({
+      to: currentUser.email,
+      subject: 'International wire transfer request received',
+      text: `Your wire transfer request of ${formatMoney(Number(form.amount), Number(form.currencyId), state.currencies, state.settings)} to ${form.accountHolderName} (${form.bank}) was received and is awaiting admin review.`,
+    });
     setCelebrate({
       title: 'International Wire Transfer Request Sent',
       amount: formatMoney(Number(form.amount), Number(form.currencyId), state.currencies, state.settings),

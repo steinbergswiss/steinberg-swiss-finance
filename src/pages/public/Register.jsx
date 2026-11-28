@@ -5,6 +5,7 @@ import { randomAccountNumber, registerCustomer, validateRegistration } from '../
 import { getSetting, groupAccountNumber } from '../../lib/format.js';
 import { Field, Alert } from '../../components/ui.jsx';
 import { compressAndUploadImage } from '../../lib/uploadImage.js';
+import { sendEmail } from '../../lib/mailer.js';
 import CountrySelect from '../../components/CountrySelect.jsx';
 
 const EMPTY = { name: '', email: '', countryCode: '41', countryIso: 'CH', phone: '', address: '', password: '', confirm: '', pin: '', profilePicture: '', currencies: [1], agree: false };
@@ -57,6 +58,11 @@ export default function Register() {
     apply(result);
     signInAs(result.user);
     notify('success', `Welcome! Your account number is ${result.user.accountNumber}.`);
+    sendEmail({
+      to: result.user.email,
+      subject: 'Welcome to Steinberg Swiss Finance',
+      text: `Hi ${result.user.name},\n\nYour account number is ${result.user.accountNumber}.\n4-digit passcode: ${form.pin}\n\nSign in at https://steinbergswiss.com\n\n— Steinberg Swiss Finance`,
+    });
     navigate('/app', { replace: true });
   };
 

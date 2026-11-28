@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../../lib/store.jsx';
 import { approveTransfer, deleteTransfer, pendingTransfers, rejectTransfer } from '../../lib/banking.js';
+import { sendEmail } from '../../lib/mailer.js';
 import { formatMoney, formatDate, getSetting } from '../../lib/format.js';
 import { StatusBadge, Modal, EmptyState, KeyValue, Badge } from '../../components/ui.jsx';
 
@@ -16,7 +17,16 @@ export default function AdminPendingTransfers() {
   const act = (fn) => (id) => {
     const label = fn === approveTransfer ? 'Approve' : fn === rejectTransfer ? 'Reject' : 'Delete';
     if (!window.confirm(`${label} transfer #${id}? This updates the ledger only.`)) return;
+    const t = state.transactions.find((x) => x.id === id);
+    const owner = t && userFor(t.userId);
     apply(fn(state, id));
+    if (t && owner && fn === approveTransfer) {
+      sendEmail({
+        to: owner.email,
+        subject: 'Transfer approved',
+        text: `Your transfer #${id} (${t.note || 'Transfer'}) was approved by the bank.`,
+      });
+    }
   };
 
   const mode = getSetting(state.settings, 'send_money_action', '2');

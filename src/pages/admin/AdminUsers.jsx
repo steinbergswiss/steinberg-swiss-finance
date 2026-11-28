@@ -3,6 +3,7 @@ import { useStore } from '../../lib/store.jsx';
 import { adminCreateUser, adminDeleteUser, adminResetPassword, adminUpdateUser } from '../../lib/banking.js';
 import { formatDate } from '../../lib/format.js';
 import { compressAndUploadImage } from '../../lib/uploadImage.js';
+import { sendEmail } from '../../lib/mailer.js';
 import { Field, Modal, UserStatusBadge, Badge, Alert } from '../../components/ui.jsx';
 import CountrySelect from '../../components/CountrySelect.jsx';
 
@@ -104,6 +105,11 @@ export default function AdminUsers() {
     if (!window.confirm(`Reset the password for ${u.name}? A new password will be shown once.`)) return;
     const newPassword = Math.random().toString(36).slice(2, 10);
     apply(adminResetPassword(state, u.id, newPassword));
+    sendEmail({
+      to: u.email,
+      subject: 'Your password has been reset',
+      text: `Hi ${u.name},\n\nYour Steinberg Swiss Finance password has been reset by the bank.\n\nNew password: ${newPassword}\n\nSign in at https://steinbergswiss.com and change it after signing in.`,
+    });
   };
 
   return (
