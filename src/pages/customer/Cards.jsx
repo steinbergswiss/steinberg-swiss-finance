@@ -18,11 +18,6 @@ export default function Cards() {
         <span className="badge badge-neutral">Masked PANs</span>
       </div>
 
-      <p className="mg-bottom-24">
-        Cards are shown with masked numbers (•••• •••• ••••). The PANs below are
-        sample numbers and belong to no payment network.
-      </p>
-
       {mine.length === 0 ? (
         <EmptyState title="No cards">This account has no cards.</EmptyState>
       ) : (
