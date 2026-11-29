@@ -19,8 +19,8 @@ export default function Cards() {
       </div>
 
       <p className="mg-bottom-24">
-        The PHP dashboard shows cards with masked numbers (•••• •••• ••••). The PANs below use the
-        "4000…" range and belong to no payment network.
+        Cards are shown with masked numbers (•••• •••• ••••). The PANs below are
+        sample numbers and belong to no payment network.
       </p>
 
       {mine.length === 0 ? (

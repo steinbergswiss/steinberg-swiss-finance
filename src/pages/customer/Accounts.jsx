@@ -60,7 +60,7 @@ export default function Accounts() {
             </table>
           </div>
           <p className="field-hint mg-top-16">
-            Balances follow the PHP rule: completed credits minus every debit that is not rejected.
+            Balances: completed credits minus every debit that is not rejected.
             Pending debits already reduce the available balance; pending credits appear only after approval.
           </p>
         </div>
@@ -79,8 +79,7 @@ export default function Accounts() {
             ]}
           />
           <p className="field-hint mg-top-16">
-            The PHP data model has one account number per customer plus per-currency balances — this page
-            mirrors exactly that.
+            One account number per customer with per-currency balances.
           </p>
         </div>
       </div>

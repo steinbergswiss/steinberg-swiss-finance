@@ -171,8 +171,8 @@ export default function AdminUsers() {
         </table>
       </div>
       <p className="field-hint mg-top-16">
-        Ported from the PHP admin UserController: name/email/username/account-number uniqueness, required
-        status, password min 6. KYC document verification is stubbed (no uploads on a static host).
+        User rules: name, email, username and account number must be unique; status is required and
+        the password must be at least 6 characters.
       </p>
 
       {editing && (
@@ -205,7 +205,7 @@ export default function AdminUsers() {
               <Field label="Email" required>
                 <input className="input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
               </Field>
-              <Field label="Account number" required hint="Unique, max 30 characters (PHP rule).">
+              <Field label="Account number" required hint="Unique, max 30 characters.">
                 <input className="input mono" value={form.accountNumber} onChange={(e) => setForm({ ...form, accountNumber: e.target.value })} />
               </Field>
             </div>

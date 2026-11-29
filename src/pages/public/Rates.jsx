@@ -105,7 +105,7 @@ export default function Rates() {
             </table>
           </div>
           <p className="field-hint mg-top-16">
-            The PHP script's loan module is not part of this port — see the README parity list.
+            Loans are not available in this build.
           </p>
         </div>
       </section>

@@ -139,7 +139,7 @@ export default function AdminPendingTransfers() {
         </Modal>
       )}
       <p className="field-hint mg-top-16">
-        <Badge tone="warning">Note</Badge> Pending debits already reduce the sender's balance (PHP rule:
+        <Badge tone="warning">Note</Badge> Pending debits already reduce the sender's balance (bank rule:
         credits count only when completed, debits count unless rejected).
       </p>
     </>

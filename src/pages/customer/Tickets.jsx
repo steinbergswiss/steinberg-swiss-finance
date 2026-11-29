@@ -85,7 +85,7 @@ export default function Tickets() {
             <Field label="Subject" required>
               <input className="input" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} />
             </Field>
-            <Field label="Message" required hint="Attachments are not available in the static site (PHP allows jpeg/png/doc/pdf/docx/zip).">
+            <Field label="Message" required hint="Attachments are not available.">
               <textarea className="textarea" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
             </Field>
             <button className="btn btn-block" type="submit">Submit ticket</button>

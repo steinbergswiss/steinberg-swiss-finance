@@ -95,8 +95,8 @@ export default function AdminDashboard() {
           </table>
         </div>
         <p className="field-hint mg-top-16">
-          {base === 1 ? 'GBP is the base currency.' : ''} Balances follow the PHP rule
-          (completed credits minus non-rejected debits).
+          {base === 1 ? 'GBP is the base currency.' : ''} Balances: completed credits
+          minus non-rejected debits.
         </p>
       </div>
     </>

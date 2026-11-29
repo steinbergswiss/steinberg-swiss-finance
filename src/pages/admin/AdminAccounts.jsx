@@ -33,9 +33,15 @@ export default function AdminAccounts() {
       .reduce((acc, u) => acc + balanceFor(state, u.id, c.id), 0),
   }));
 
+  const nowLocalInput = () => {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  };
+
   const openAdjust = (u) => {
     setAdjusting(u);
-    setForm({ userId: u.id, currencyId: '', direction: 'credit', amount: '', note: '' });
+    setForm({ userId: u.id, currencyId: '', direction: 'credit', amount: '', note: '', dateTime: nowLocalInput() });
     setErrors([]);
   };
 
@@ -48,6 +54,7 @@ export default function AdminAccounts() {
       direction: form.direction,
       amount: form.amount,
       note: form.note,
+      dateTime: form.dateTime,
       adminId: currentUser.id,
     });
     if (!result.ok) {
@@ -138,6 +145,9 @@ export default function AdminAccounts() {
                 <option value="credit">Add funds (credit)</option>
                 <option value="debit">Subtract funds (debit)</option>
               </select>
+            </Field>
+            <Field label="Date and time" hint="The transaction time recorded on the ledger.">
+              <input type="datetime-local" className="input" value={form.dateTime} onChange={(e) => setForm({ ...form, dateTime: e.target.value })} />
             </Field>
             <Field label="Amount" required>
               <input className="input" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="0.00" />

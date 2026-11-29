@@ -35,7 +35,7 @@ export default function AdminSettings() {
       <form onSubmit={save} noValidate>
         <div className="grid grid-2" style={{ alignItems: 'start' }}>
           <div className="card">
-            <div className="card-title">General (PHP: general_settings)</div>
+            <div className="card-title">General</div>
             <Field label="Site title">
               <input className="input" value={form.site_title} onChange={set('site_title')} />
             </Field>
@@ -107,7 +107,7 @@ export default function AdminSettings() {
 
           <div className="flex" style={{ flexDirection: 'column', gap: 24 }}>
             <div className="card">
-              <div className="card-title">Transaction fees (PHP: transactions_fee)</div>
+              <div className="card-title">Transaction fees</div>
               <div className="form-grid">
                 <Field label="Transfer fee type">
                   <select className="select" value={form.transfer_fee_type} onChange={set('transfer_fee_type')}>
@@ -133,10 +133,10 @@ export default function AdminSettings() {
             </div>
 
             <div className="card">
-              <div className="card-title">Transfer policy (PHP: send_money_action)</div>
+              <div className="card-title">Transfer policy</div>
               <Field label="Internal transfer action">
                 <select className="select" value={form.send_money_action} onChange={set('send_money_action')}>
-                  <option value="2">Instant — post debit + credit immediately (PHP default)</option>
+                  <option value="2">Instant — post debit + credit immediately (default)</option>
                   <option value="1">Approval — hold until an admin approves (lands in Pending transfers)</option>
                 </select>
               </Field>
@@ -153,9 +153,7 @@ export default function AdminSettings() {
                 Not available on a static host <Badge tone="warning">stubbed</Badge>
               </div>
               <p style={{ fontSize: 14.5 }}>
-                SMTP mail, Twilio SMS, reCAPTCHA keys, payment-gateway credentials, database backups and
-                logo uploads exist in the PHP admin but are intentionally absent here: a GitHub Pages site
-                has no server, must never store secrets, and cannot send mail. See the README parity list.
+                Mail, SMS and security keys are configured outside this interface for security.
               </p>
             </div>
           </div>

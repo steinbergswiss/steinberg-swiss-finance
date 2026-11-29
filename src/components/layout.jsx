@@ -162,6 +162,23 @@ export function AppShell({ role }) {
   const { currentUser, signOut } = useStore();
   const [navOpen, setNavOpen] = useState(false);
   const nav = role === 'admin' ? ADMIN_NAV : CUSTOMER_NAV;
+
+  // Chat bubble: hidden for admin sessions, shown for customers/public
+  useEffect(() => {
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      const api = window.Tawk_API;
+      if (api && typeof api.hideWidget === 'function' && typeof api.showWidget === 'function') {
+        if (role === 'admin') api.hideWidget();
+        else api.showWidget();
+        clearInterval(timer);
+      } else if (tries > 40) {
+        clearInterval(timer);
+      }
+    }, 250);
+    return () => clearInterval(timer);
+  }, [role]);
   return (
     <>
       <header className="site-header no-print">

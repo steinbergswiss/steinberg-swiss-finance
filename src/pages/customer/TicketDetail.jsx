@@ -90,7 +90,7 @@ export default function TicketDetail() {
           </form>
         </div>
       ) : (
-        <Alert type="info">This ticket is closed. The PHP rule prevents replies to closed tickets.</Alert>
+        <Alert type="info">This ticket is closed. Replies are not allowed to closed tickets.</Alert>
       )}
     </>
   );

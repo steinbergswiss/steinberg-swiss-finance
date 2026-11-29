@@ -672,7 +672,7 @@ export function submitBitcoinDeposit(state, { userId, amount, txHash, note }) {
 
   const next = clone(state);
   const id = next.counter.transaction++;
-  const ts = nowIso();
+  const ts = dateTime && !Number.isNaN(Date.parse(dateTime)) ? new Date(dateTime).toISOString() : nowIso();
   const base = Number(getSetting(next.settings, 'base_currency', '1'));
   next.transactions.push({
     id,
@@ -756,7 +756,7 @@ export function sendContactMessage(state, { name, email, phone, services, messag
 /* ------------------------------------------------------------------ */
 /* Admin ledger adjustment (add / subtract funds)                      */
 /* ------------------------------------------------------------------ */
-export function adminAdjustFunds(state, { userId, currencyId, direction, amount, note, adminId }) {
+export function adminAdjustFunds(state, { userId, currencyId, direction, amount, note, adminId, dateTime }) {
   const errors = [];
   if (!userId) errors.push('The customer field is required.');
   if (!currencyId) errors.push('The currency field is required.');

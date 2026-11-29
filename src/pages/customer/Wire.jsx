@@ -66,7 +66,7 @@ export default function Wire() {
     sendEmail({
       to: currentUser.email,
       subject: 'International wire transfer request received',
-      text: `Your wire transfer request of ${formatMoney(Number(form.amount), Number(form.currencyId), state.currencies, state.settings)} to ${form.accountHolderName} (${form.bank}) was received and is awaiting admin review.`,
+      text: `Your wire transfer request of ${formatMoney(Number(form.amount), Number(form.currencyId), state.currencies, state.settings)} to ${form.accountHolderName} (${form.bank}) was received and is awaiting review.`,
     });
     setCelebrate({
       title: 'International Wire Transfer Request Sent',

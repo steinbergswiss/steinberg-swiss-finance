@@ -46,8 +46,8 @@ export default function Beneficiaries() {
       </div>
 
       <p className="mg-bottom-24">
-        Saved payees for the transfer form. The PHP script has no beneficiary table — this screen is a
-        showcase extension; the entries are local only.
+        Saved payees for the transfer form. Add a beneficiary once, then select it when
+        sending a local transfer.
       </p>
 
       {mine.length === 0 ? (

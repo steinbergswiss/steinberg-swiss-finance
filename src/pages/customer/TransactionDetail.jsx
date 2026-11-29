@@ -53,8 +53,8 @@ export default function TransactionDetail() {
           {t.status === 1 && (
             <p className="field-hint mg-top-16">
               {t.drCr === 'dr'
-                ? 'Pending debits already reduce the available balance (PHP rule). The matching credit will appear for the recipient after admin approval.'
-                : 'Pending credits only become available after admin approval (PHP rule).'}
+                ? 'Pending debits already reduce the available balance (bank rule). The matching credit will appear for the recipient after admin approval.'
+                : 'Pending credits only become available after admin approval (bank rule).'}
             </p>
           )}
         </div>

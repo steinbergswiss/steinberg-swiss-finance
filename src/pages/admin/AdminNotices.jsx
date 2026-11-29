@@ -44,8 +44,7 @@ export default function AdminNotices() {
       </div>
 
       <p className="mg-bottom-24">
-        Published notices appear under “Updates” on every customer dashboard. The PHP script has News and
-        email/SMS templates; on the static site those are collapsed into this in-app notice board.
+        Published notices appear under “Updates” on every customer dashboard.
       </p>
 
       {notices.length === 0 ? (

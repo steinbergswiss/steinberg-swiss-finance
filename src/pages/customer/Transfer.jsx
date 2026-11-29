@@ -211,15 +211,15 @@ export default function Transfer() {
           </div>
 
           <div className="card">
-            <div className="card-title">Transfer rules (ported from PHP)</div>
+            <div className="card-title">Transfer rules</div>
             <ul style={{ paddingLeft: 20, margin: 0, fontSize: 14 }}>
               <li>Recipient must be a customer found by email or account number — not yourself.</li>
               <li>Amount must be numeric and at least 1.00.</li>
               <li>Balance check is amount + fee against your available balance.</li>
               <li>
                 {actionMode === '1'
-                  ? 'The admin must approve the transfer; until then the debit already reduces your balance (PHP rule).'
-                  : 'Transfers post instantly as a debit + credit pair (PHP default).'}
+                  ? 'The admin must approve the transfer; until then the debit already reduces your balance (bank rule).'
+                  : 'Transfers post instantly as a debit + credit pair (default).'}
               </li>
               {otpEnabled && <li>OTP verification is enabled by the administrator.</li>}
             </ul>
