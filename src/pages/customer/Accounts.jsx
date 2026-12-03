@@ -76,7 +76,6 @@ export default function Accounts() {
               ['Account type', 'Current'],
               ['Email', currentUser.email],
               ['Phone', `+${currentUser.countryCode} ${currentUser.phone}`],
-              ['Opened', formatDate(currentUser.createdAt, state.settings)],
               ['Status', Number(currentUser.status) === 1 ? 'Active' : 'Inactive'],
             ]}
           />
