@@ -41,7 +41,9 @@ export default function Dashboard() {
           </div>
           <div style={{ textAlign: 'right' }}>
             <div className="wc-label">Available balance</div>
-            <div className="wc-balance mono">{formatMoney(baseBal, base, state.currencies, state.settings)}</div>
+            <div className="wc-balance mono" style={{ fontSize: 22 }}>
+              {balances.map((b) => formatMoney(b.balance, b.currencyId, state.currencies, state.settings)).join('  ·  ')}
+            </div>
           </div>
         </div>
         <div className="wc-actions">

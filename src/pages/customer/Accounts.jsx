@@ -24,13 +24,15 @@ export default function Accounts() {
       <div className="wallet-card mg-bottom-24">
         <div className="wc-top">
           <div>
-            <div className="wc-label">Current account — GBP</div>
+            <div className="wc-label">Current account — {balancesForUser(state, userId).map((b) => state.currencies.find((c) => c.id === b.currencyId)?.name).filter(Boolean).join(' · ') || '—'}</div>
             <div className="wc-account mono">{currentUser.accountNumber}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div className="wc-label">Balance</div>
-            <div className="wc-balance mono">
-              {formatMoney(balanceFor(state, userId, base), base, state.currencies, state.settings)}
+            <div className="wc-balance mono" style={{ fontSize: 22 }}>
+              {balancesForUser(state, userId)
+                .map((b) => formatMoney(b.balance, b.currencyId, state.currencies, state.settings))
+                .join('  ·  ') || '—'}
             </div>
           </div>
         </div>
