@@ -97,25 +97,83 @@ export function StoreProvider({ children }) {
     }
   }, [state]);
 
-  // Shared cloud persistence (Supabase). Hydrate once from the remote row;
-  // afterwards every change is pushed back (debounced). localStorage remains
-  // as an instant offline cache.
+  // Shared cloud persistence (Supabase) — one row per record, never a full
+  // state overwrite. A stale device can only touch rows it already knows,
+  // so accounts created elsewhere can never be erased by an old copy.
+  const ROW_KINDS = [
+    'users',
+    'transactions',
+    'beneficiaries',
+    'cards',
+    'tickets',
+    'ticketMessages',
+    'notices',
+    'contactMessages',
+    'currencies',
+    'branches',
+  ];
+  const SINGLE_KINDS = ['settings', 'counter'];
+
+  const stateToRows = (st) => {
+    const rows = [];
+    for (const kind of ROW_KINDS) {
+      for (const row of st[kind] || []) {
+        rows.push({ kind, id: String(row.id), data: row });
+      }
+    }
+    for (const kind of SINGLE_KINDS) {
+      rows.push({ kind, id: '1', data: st[kind] || {} });
+    }
+    return rows;
+  };
+
+  const rowsToMap = (rows) => {
+    const map = new Map();
+    for (const r of rows || []) {
+      if (!map.has(r.kind)) map.set(r.kind, new Map());
+      map.get(r.kind).set(String(r.id), JSON.stringify(r.data));
+    }
+    return map;
+  };
+
+  const rowsToState = (rows) => {
+    const seed = buildSeed();
+    const state = JSON.parse(JSON.stringify(seed));
+    const byKind = {};
+    for (const r of rows || []) {
+      (byKind[r.kind] = byKind[r.kind] || []).push(r);
+    }
+    for (const kind of ROW_KINDS) {
+      if (byKind[kind]) {
+        state[kind] = byKind[kind].map((r) => r.data).sort((a, b) => (a.id < b.id ? -1 : 1));
+      }
+    }
+    for (const kind of SINGLE_KINDS) {
+      const row = (byKind[kind] || [])[0];
+      if (row) state[kind] = { ...state[kind], ...row.data };
+    }
+    return state;
+  };
+
   const hydratedRef = useRef(false);
+  const lastSyncRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const { data } = await supabase.from('app_state').select('data').eq('id', 1).maybeSingle();
+        const { data: rows, error } = await supabase.from('app_rows').select('kind,id,data').limit(5000);
         if (cancelled) return;
-        if (data && data.data) {
-          setState(upgradeState(data.data));
+        if (error) throw error;
+        if (rows && rows.length) {
+          const merged = rowsToState(rows);
+          setState(merged);
+          lastSyncRef.current = rowsToMap(rows);
         } else {
-          await supabase.from('app_state').upsert({
-            id: 1,
-            data: loadInitialState(),
-            updated_at: new Date().toISOString(),
-          });
+          // First run on an empty store: publish the local state as rows.
+          const initial = stateToRows(loadInitialState());
+          await supabase.from('app_rows').upsert(initial, { onConflict: 'kind,id' });
+          lastSyncRef.current = rowsToMap(initial);
         }
       } catch (e) {
         console.error('Cloud hydrate failed:', e);
@@ -131,13 +189,45 @@ export function StoreProvider({ children }) {
 
   useEffect(() => {
     if (!hydratedRef.current) return;
-    const t = setTimeout(() => {
-      supabase
-        .from('app_state')
-        .upsert({ id: 1, data: state, updated_at: new Date().toISOString() })
-        .then(({ error }) => {
+    const t = setTimeout(async () => {
+      try {
+        const prev = lastSyncRef.current;
+        const nextMap = rowsToMap(stateToRows(state));
+        const upserts = [];
+        const deletesByKind = new Map();
+
+        for (const [kind, ids] of nextMap) {
+          const prevIds = prev ? prev.get(kind) : null;
+          for (const [id, json] of ids) {
+            if (!prevIds || prevIds.get(id) !== json) {
+              upserts.push({ kind, id, data: JSON.parse(json) });
+            }
+          }
+        }
+        if (prev) {
+          for (const [kind, ids] of prev) {
+            const nextIds = nextMap.get(kind);
+            for (const id of ids.keys()) {
+              if (!nextIds || !nextIds.has(id)) {
+                if (!deletesByKind.has(kind)) deletesByKind.set(kind, []);
+                deletesByKind.get(kind).push(id);
+              }
+            }
+          }
+        }
+
+        if (upserts.length) {
+          const { error } = await supabase.from('app_rows').upsert(upserts, { onConflict: 'kind,id' });
           if (error) console.error('Cloud save failed:', error);
-        });
+        }
+        for (const [kind, ids] of deletesByKind) {
+          const { error } = await supabase.from('app_rows').delete().eq('kind', kind).in('id', ids);
+          if (error) console.error('Cloud delete failed:', error);
+        }
+        lastSyncRef.current = nextMap;
+      } catch (e) {
+        console.error('Cloud save failed:', e);
+      }
     }, 800);
     return () => clearTimeout(t);
   }, [state]);
