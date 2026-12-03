@@ -11,9 +11,11 @@ export default function Dashboard() {
   const balances = balancesForUser(state, userId);
   const baseBal = balanceFor(state, userId, base);
 
+  // Recent actions first (posted order), so backdated admin adjustments are
+  // always visible at the top with the date the admin chose.
   const recent = state.transactions
     .filter((t) => t.userId === userId)
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+    .sort((a, b) => (a.id < b.id ? 1 : -1))
     .slice(0, 10);
 
   const myCards = state.cards.filter((c) => c.userId === userId);
