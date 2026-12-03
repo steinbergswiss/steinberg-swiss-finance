@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useStore } from './lib/store.jsx';
 import { getCurrentLang, translateDom } from './lib/translate.js';
 import { AppShell, PublicLayout, RequireRole } from './components/layout.jsx';
 
@@ -40,6 +41,39 @@ import AdminSettings from './pages/admin/AdminSettings.jsx';
 
 export default function App() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { session } = useStore();
+
+  // Remember the last protected route so a mobile "Desktop site" reload
+  // (which can drop the URL hash and land on the public home) returns the
+  // signed-in user to their portal instead of looking logged out.
+  useEffect(() => {
+    if (location.pathname.startsWith('/app') || location.pathname.startsWith('/admin')) {
+      try {
+        sessionStorage.setItem('steinberg-last-route', location.pathname);
+      } catch {
+        /* ignore */
+      }
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!session || location.pathname !== '/') return;
+    let last = '';
+    try {
+      last = sessionStorage.getItem('steinberg-last-route') || '';
+    } catch {
+      /* ignore */
+    }
+    const matchesRole =
+      session.role === 'admin' ? last.startsWith('/admin') : last.startsWith('/app');
+    const target = matchesRole
+      ? last
+      : session.role === 'admin'
+        ? '/admin'
+        : '/app';
+    navigate(target, { replace: true });
+  }, [session, location.pathname, navigate]);
 
   // Keep the in-place translation applied after page changes
   useEffect(() => {
