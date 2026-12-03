@@ -20,9 +20,9 @@ export default function AdminNotices() {
     setErrors([]);
   };
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault();
-    const result = saveNotice(state, form, editing?.id);
+    const result = await saveNotice(state, form, editing?.id);
     if (!result.ok) {
       setErrors(result.errors);
       return;

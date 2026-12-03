@@ -83,11 +83,11 @@ export default function AdminUsers() {
     setErrors([]);
   };
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault();
     const result = editing?.id
       ? adminUpdateUser(state, editing.id, form)
-      : adminCreateUser(state, form);
+      : await adminCreateUser(state, form);
     if (!result.ok) {
       setErrors(result.errors);
       return;

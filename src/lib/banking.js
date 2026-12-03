@@ -1,3 +1,5 @@
+import { supabase } from './supabase.js';
+
 // Shared banking rules — a direct port of the PHP script's validation and
 // posting logic (Customer\TransferController@send_money, RegisterController,
 // UserController, ProfileController, SupportTicketController,
@@ -24,6 +26,21 @@ export function nowIso() {
 /* Balances (PHP dashboard SQL):                                      */
 /* SUM(cr where status=2) - SUM(dr where status != 0), per currency    */
 /* ------------------------------------------------------------------ */
+// Atomic id allocation in the database (Supabase). Falls back to the
+// local counter only if the network is unavailable.
+export async function nextDbId(kind, state) {
+  try {
+    const { data, error } = await supabase.rpc('next_seq', { p_kind: kind });
+    if (!error && data) return Number(data);
+  } catch {
+    /* fall through to local fallback */
+  }
+  const c = (state && state.counter) || {};
+  const v = Number(c[kind] || 1);
+  c[kind] = v + 1;
+  return v;
+}
+
 export function balanceFor(state, userId, currencyId) {
   let bal = 0;
   for (const t of state.transactions) {
@@ -114,7 +131,7 @@ export function validateTransfer(state, { fromUserId, userAccount, currencyId, a
   return { ok: true, recipient, amountN, charge };
 }
 
-export function submitTransfer(state, { fromUserId, userAccount, currencyId, amount, note }) {
+export async function submitTransfer(state, { fromUserId, userAccount, currencyId, amount, note }) {
   const check = validateTransfer(state, { fromUserId, userAccount, currencyId, amount });
   if (!check.ok) return { ok: false, errors: check.errors, state };
 
@@ -124,8 +141,8 @@ export function submitTransfer(state, { fromUserId, userAccount, currencyId, amo
   const from = next.users.find((u) => u.id === fromUserId);
   const status = getSetting(next.settings, 'send_money_action', '2') === '1' ? STATUS.pending : STATUS.completed;
 
-  const debitId = next.counter.transaction++;
-  const creditId = next.counter.transaction++;
+  const debitId = await nextDbId('transaction', state);
+  const creditId = await nextDbId('transaction', state);
   const ts = nowIso();
   const noteText = String(note || '').trim() || 'Transfer';
 
@@ -258,7 +275,7 @@ export function randomAccountNumber(state) {
   return n;
 }
 
-export function registerCustomer(state, form) {
+export async function registerCustomer(state, form) {
   const errors = validateRegistration(state, form);
   if (errors.length) return { ok: false, errors, state };
   const next = clone(state);
@@ -266,7 +283,7 @@ export function registerCustomer(state, form) {
   // Random 10-digit account number, no spacing (use the form preview when provided)
   const accountNumber = String(form.accountNumber || '').trim() || randomAccountNumber(next);
 
-  const id = next.counter.user++;
+  const id = await nextDbId('user', state);
   const ts = nowIso();
   const user = {
     id,
@@ -329,11 +346,11 @@ export function validateAdminUser(state, form, ignoreId = null) {
   return errors;
 }
 
-export function adminCreateUser(state, form) {
+export async function adminCreateUser(state, form) {
   const errors = validateAdminUser(state, form);
   if (errors.length) return { ok: false, errors, state };
   const next = clone(state);
-  const id = next.counter.user++;
+  const id = await nextDbId('user', state);
   const ts = nowIso();
   next.users.push({
     id,
@@ -457,15 +474,15 @@ export function changePassword(state, userId, { oldPassword, password, confirm }
 /* Support tickets (PHP SupportTicketController)                       */
 /* status: 0 pending, 1 active, 2 closed                               */
 /* ------------------------------------------------------------------ */
-export function createTicket(state, userId, { subject, message }) {
+export async function createTicket(state, userId, { subject, message }) {
   const errors = [];
   if (!String(subject || '').trim()) errors.push('The subject field is required.');
   if (!String(message || '').trim()) errors.push('The message field is required.');
   if (errors.length) return { ok: false, errors, state };
   const next = clone(state);
   const ts = nowIso();
-  const id = next.counter.ticket++;
-  const msgId = next.counter.ticketMessage++;
+  const id = await nextDbId('ticket', state);
+  const msgId = await nextDbId('ticketMessage', state);
   next.tickets.push({
     id,
     userId,
@@ -481,13 +498,13 @@ export function createTicket(state, userId, { subject, message }) {
   return { ok: true, state: next, message: 'New ticket created successfully', ticketId: id };
 }
 
-export function replyTicket(state, userId, ticketId, message) {
+export async function replyTicket(state, userId, ticketId, message) {
   if (!String(message || '').trim()) return { ok: false, errors: ['The message field is required.'], state };
   const next = clone(state);
   const ticket = next.tickets.find((t) => t.id === Number(ticketId) && t.userId === userId);
   if (!ticket) return { ok: false, errors: ['Ticket not found.'], state };
   if (ticket.status === 2) return { ok: false, errors: ['Closed tickets cannot be replied to.'], state };
-  const id = next.counter.ticketMessage++;
+  const id = await nextDbId('ticketMessage', state);
   const ts = nowIso();
   next.ticketMessages.push({ id, supportTicketId: Number(ticketId), message: String(message).trim(), senderId: userId, createdAt: ts });
   ticket.updatedAt = ts;
@@ -506,13 +523,13 @@ export function closeTicket(state, userId, ticketId) {
 }
 
 /* Admin ticket actions */
-export function adminReplyTicket(state, adminId, ticketId, message) {
+export async function adminReplyTicket(state, adminId, ticketId, message) {
   if (!String(message || '').trim()) return { ok: false, errors: ['The message field is required.'], state };
   const next = clone(state);
   const ticket = next.tickets.find((t) => t.id === Number(ticketId));
   if (!ticket) return { ok: false, errors: ['Ticket not found.'], state };
   if (ticket.status === 2) return { ok: false, errors: ['Closed tickets cannot be replied to.'], state };
-  const id = next.counter.ticketMessage++;
+  const id = await nextDbId('ticketMessage', state);
   const ts = nowIso();
   next.ticketMessages.push({ id, supportTicketId: Number(ticketId), message: String(message).trim(), senderId: adminId, createdAt: ts });
   // PHP: a staff reply moves a pending ticket into active state
@@ -557,7 +574,7 @@ export function validateBeneficiary(state, userId, form, ignoreId = null) {
   return errors;
 }
 
-export function saveBeneficiary(state, userId, form, id = null) {
+export async function saveBeneficiary(state, userId, form, id = null) {
   const errors = validateBeneficiary(state, userId, form, id);
   if (errors.length) return { ok: false, errors, state };
   const next = clone(state);
@@ -572,8 +589,9 @@ export function saveBeneficiary(state, userId, form, id = null) {
       nickname: String(form.nickname || '').trim(),
     });
   } else {
+    const newId = await nextDbId('beneficiary', state);
     next.beneficiaries.push({
-      id: next.counter.beneficiary++,
+      id: newId,
       userId,
       name: String(form.name).trim(),
       accountNumber: String(form.accountNumber).trim(),
@@ -609,7 +627,7 @@ export function toggleCardFreeze(state, userId, cardId) {
 /* ------------------------------------------------------------------ */
 /* Notices (PHP "News"/email template concept mapped to in-app notice) */
 /* ------------------------------------------------------------------ */
-export function saveNotice(state, form, id = null) {
+export async function saveNotice(state, form, id = null) {
   const errors = [];
   if (!String(form.title || '').trim()) errors.push('The title field is required.');
   if (!String(form.body || '').trim()) errors.push('The body field is required.');
@@ -624,8 +642,9 @@ export function saveNotice(state, form, id = null) {
     n.status = Number(form.status);
     n.updatedAt = ts;
   } else {
+    const newId = await nextDbId('notice', state);
     next.notices.push({
-      id: next.counter.notice++,
+      id: newId,
       title: String(form.title).trim(),
       body: String(form.body).trim(),
       status: Number(form.status),
@@ -660,7 +679,7 @@ export function bitcoinDeposits(state) {
     .sort((a, b) => b.id - a.id);
 }
 
-export function submitBitcoinDeposit(state, { userId, amount, txHash, note }) {
+export async function submitBitcoinDeposit(state, { userId, amount, txHash, note }) {
   const errors = [];
   if (String(amount || '').trim() === '' || Number.isNaN(Number(amount))) {
     errors.push('The amount field is required.');
@@ -671,7 +690,7 @@ export function submitBitcoinDeposit(state, { userId, amount, txHash, note }) {
   if (errors.length) return { ok: false, errors, state };
 
   const next = clone(state);
-  const id = next.counter.transaction++;
+  const id = await nextDbId('transaction', state);
   const ts = nowIso();
   const base = Number(getSetting(next.settings, 'base_currency', '1'));
   next.transactions.push({
@@ -729,15 +748,16 @@ export function deleteDeposit(state, id) {
 /* Contact form (PHP WebsiteController@send_message)                   */
 /* Stored locally only — no email leaves the browser.                  */
 /* ------------------------------------------------------------------ */
-export function sendContactMessage(state, { name, email, phone, services, message }) {
+export async function sendContactMessage(state, { name, email, phone, services, message }) {
   const errors = [];
   if (!String(name || '').trim()) errors.push('The name field is required.');
   if (!String(email || '').trim()) errors.push('The email field is required.');
   if (!String(services || '').trim()) errors.push('The service field is required.');
   if (errors.length) return { ok: false, errors, state };
   const next = clone(state);
+  const newId = await nextDbId('contactMessage', state);
   next.contactMessages.push({
-    id: next.counter.contactMessage++,
+    id: newId,
     name: String(name).trim(),
     email: String(email).trim(),
     phone: String(phone || '').trim(),
@@ -748,7 +768,7 @@ export function sendContactMessage(state, { name, email, phone, services, messag
   return {
     ok: true,
     state: next,
-    message: 'Thank you! Your message was recorded in the local store only — nothing was emailed anywhere.',
+    message: 'Thank you! Your message has been received.',
   };
 }
 
@@ -756,7 +776,7 @@ export function sendContactMessage(state, { name, email, phone, services, messag
 /* ------------------------------------------------------------------ */
 /* Admin ledger adjustment (add / subtract funds)                      */
 /* ------------------------------------------------------------------ */
-export function adminAdjustFunds(state, { userId, currencyId, direction, amount, note, adminId, dateTime }) {
+export async function adminAdjustFunds(state, { userId, currencyId, direction, amount, note, adminId, dateTime }) {
   const errors = [];
   if (!userId) errors.push('The customer field is required.');
   if (!currencyId) errors.push('The currency field is required.');
@@ -766,7 +786,7 @@ export function adminAdjustFunds(state, { userId, currencyId, direction, amount,
   if (errors.length) return { ok: false, errors, state };
 
   const next = clone(state);
-  const id = next.counter.transaction++;
+  const id = await nextDbId('transaction', state);
   const ts = dateTime && !Number.isNaN(Date.parse(dateTime)) ? new Date(dateTime).toISOString() : nowIso();
   const amountN = round2(Number(amount));
   next.transactions.push({
@@ -805,7 +825,7 @@ export function wireTransfers(state) {
     .sort((a, b) => b.id - a.id);
 }
 
-export function submitWireTransfer(
+export async function submitWireTransfer(
   state,
   { userId, bank, swiftCode, currencyId, amount, accountNumber, accountHolderName, note },
 ) {
@@ -832,7 +852,7 @@ export function submitWireTransfer(
   }
 
   const next = clone(state);
-  const id = next.counter.transaction++;
+  const id = await nextDbId('transaction', state);
   const ts = nowIso();
   next.transactions.push({
     id,

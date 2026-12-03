@@ -27,10 +27,10 @@ export default function Deposit() {
     }
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setErrors([]);
-    const result = submitBitcoinDeposit(state, {
+    const result = await submitBitcoinDeposit(state, {
       userId: currentUser.id,
       amount: form.amount,
       txHash: form.txHash,

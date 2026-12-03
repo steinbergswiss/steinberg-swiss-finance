@@ -45,8 +45,8 @@ export default function Wire() {
 
   const balance = form.currencyId ? balanceFor(state, currentUser.id, Number(form.currencyId)) : null;
 
-  const finishTransfer = () => {
-    const result = submitWireTransfer(state, {
+  const finishTransfer = async () => {
+    const result = await submitWireTransfer(state, {
       userId: currentUser.id,
       bank: form.bank,
       swiftCode: form.swiftCode,
@@ -112,7 +112,7 @@ export default function Wire() {
     setChecking(true);
     setCodeError('');
     // Simulated bank verification round-trip
-    setTimeout(() => {
+    setTimeout(async () => {
       const expected = STEP_META[codeStep].expected();
       if (String(codeInput).trim().toUpperCase() !== expected.toUpperCase()) {
         setChecking(false);
@@ -123,13 +123,13 @@ export default function Wire() {
       if (codeStep < 2) {
         // 5 seconds of the spinning SS favicon before the next step
         setLoadingStep(codeStep + 1);
-        setTimeout(() => {
+        setTimeout(async () => {
           setLoadingStep(0);
           setCodeStep(codeStep + 1);
           setCodeInput('');
         }, 5000);
       } else {
-        finishTransfer();
+        await finishTransfer();
       }
     }, 800);
   };

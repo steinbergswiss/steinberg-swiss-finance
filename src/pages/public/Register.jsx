@@ -37,7 +37,7 @@ export default function Register() {
   const errFor = (prefix) => errors.find((x) => x.startsWith(prefix));
   const allowed = getSetting(state.settings, 'allow_signup', 'yes') === 'yes';
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setErrors([]);
     if (!allowed) {
@@ -50,7 +50,7 @@ export default function Register() {
       setErrors(pre);
       return;
     }
-    const result = registerCustomer(state, form);
+    const result = await registerCustomer(state, form);
     if (!result.ok) {
       setErrors(result.errors);
       return;

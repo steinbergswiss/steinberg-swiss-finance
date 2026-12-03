@@ -35,8 +35,8 @@ export default function Transfer() {
   const actionMode = getSetting(state.settings, 'send_money_action', '2');
   const otpEnabled = getSetting(state.settings, 'send_money_otp', '0') === '1';
 
-  const executeTransfer = () => {
-    const result = submitTransfer(state, {
+  const executeTransfer = async () => {
+    const result = await submitTransfer(state, {
       fromUserId: currentUser.id,
       userAccount: form.userAccount,
       currencyId: form.currencyId,
@@ -77,7 +77,7 @@ export default function Transfer() {
     setOtp({ code: '', input: '' });
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setErrors([]);
     setDone(null);
@@ -94,7 +94,7 @@ export default function Transfer() {
         return;
       }
     }
-    executeTransfer();
+    await executeTransfer();
   };
 
   return (

@@ -22,9 +22,9 @@ export default function Beneficiaries() {
     setErrors([]);
   };
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault();
-    const result = saveBeneficiary(state, currentUser.id, form, editing?.id);
+    const result = await saveBeneficiary(state, currentUser.id, form, editing?.id);
     if (!result.ok) {
       setErrors(result.errors);
       return;

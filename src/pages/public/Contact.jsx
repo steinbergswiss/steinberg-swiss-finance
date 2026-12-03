@@ -16,10 +16,10 @@ export default function Contact() {
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setErrors([]);
-    const result = sendContactMessage(state, form);
+    const result = await sendContactMessage(state, form);
     if (!result.ok) {
       setErrors(result.errors);
       return;

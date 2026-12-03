@@ -17,10 +17,10 @@ export default function Tickets() {
     .filter((t) => (filter === 'all' ? true : filter === 'pending' ? t.status === 0 : filter === 'active' ? t.status === 1 : t.status === 2))
     .sort((a, b) => b.id - a.id);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setErrors([]);
-    const result = createTicket(state, currentUser.id, form);
+    const result = await createTicket(state, currentUser.id, form);
     if (!result.ok) {
       setErrors(result.errors);
       return;

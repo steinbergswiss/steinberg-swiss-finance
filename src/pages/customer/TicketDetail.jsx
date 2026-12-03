@@ -27,10 +27,10 @@ export default function TicketDetail() {
     .sort((a, b) => a.id - b.id);
   const userFor = (uid) => state.users.find((u) => u.id === uid);
 
-  const reply = (e) => {
+  const reply = async (e) => {
     e.preventDefault();
     setErrors([]);
-    const result = replyTicket(state, currentUser.id, ticket.id, message);
+    const result = await replyTicket(state, currentUser.id, ticket.id, message);
     if (!result.ok) {
       setErrors(result.errors);
       return;

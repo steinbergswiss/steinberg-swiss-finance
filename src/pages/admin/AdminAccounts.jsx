@@ -45,10 +45,10 @@ export default function AdminAccounts() {
     setErrors([]);
   };
 
-  const submitAdjust = (e) => {
+  const submitAdjust = async (e) => {
     e.preventDefault();
     setErrors([]);
-    const result = adminAdjustFunds(state, {
+    const result = await adminAdjustFunds(state, {
       userId: form.userId,
       currencyId: form.currencyId,
       direction: form.direction,
