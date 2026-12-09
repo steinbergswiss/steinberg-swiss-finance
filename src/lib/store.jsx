@@ -25,6 +25,7 @@ function upgradeState(parsed) {
     profilePicture: u.profilePicture || '',
     allowWithdrawal: u.allowWithdrawal === undefined ? 1 : u.allowWithdrawal,
     pin: u.pin || '1234',
+    suspendedAt: u.suspendedAt || null,
     cotCode: u.cotCode || 'COT-123456',
     imfCode: u.imfCode || 'IMF-123456',
     swiftCode: u.swiftCode || 'SSFICHZZXXX',
@@ -261,7 +262,12 @@ export function StoreProvider({ children }) {
     );
     if (!user) return { ok: false, error: 'These credentials do not match our records.' };
     if (user.userType === 'customer' && Number(user.status) !== 1) {
-      return { ok: false, error: 'Your account is inactive. Please contact support.' };
+      return {
+        ok: false,
+        error: user.suspendedAt
+          ? 'Your account has been suspended, please contact support.'
+          : 'Your account is inactive. Please contact support.',
+      };
     }
     return { ok: true, user };
   }, [state.users]);
@@ -280,7 +286,12 @@ export function StoreProvider({ children }) {
     );
     if (!user) return { ok: false, error: 'These credentials do not match our records.' };
     if (user.userType === 'customer' && Number(user.status) !== 1) {
-      return { ok: false, error: 'Your account is inactive. Please contact support.' };
+      return {
+        ok: false,
+        error: user.suspendedAt
+          ? 'Your account has been suspended, please contact support.'
+          : 'Your account is inactive. Please contact support.',
+      };
     }
     const s = { userId: user.id, role: user.userType, signedInAt: new Date().toISOString() };
     setSession(s);
@@ -313,6 +324,44 @@ export function StoreProvider({ children }) {
     () => (session ? state.users.find((u) => u.id === session.userId) || null : null),
     [session, state.users],
   );
+
+  // Poll this user's own record so a suspension applied by the admin is
+  // detected on an already-open session within seconds.
+  useEffect(() => {
+    if (!session) return undefined;
+    const timer = setInterval(async () => {
+      try {
+        const { data } = await supabase
+          .from('app_rows')
+          .select('data')
+          .eq('kind', 'users')
+          .eq('id', String(session.userId))
+          .maybeSingle();
+        if (!data) return;
+        setState((prev) => ({
+          ...prev,
+          users: prev.users.map((u) => (u.id === session.userId ? { ...u, ...data.data } : u)),
+        }));
+      } catch {
+        /* ignore */
+      }
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [session?.userId]);
+
+  // If this session's account gets suspended (or deactivated), show the
+  // alert and sign the user out.
+  useEffect(() => {
+    if (!session || session.role !== 'customer' || !currentUser) return;
+    if (Number(currentUser.status) === 1) return;
+    notify(
+      'error',
+      currentUser.suspendedAt
+        ? 'Your account has been suspended, please contact support.'
+        : 'Your account is inactive. Please contact support.',
+    );
+    signOut();
+  }, [session, currentUser, notify, signOut]);
 
   const value = useMemo(
     () => ({

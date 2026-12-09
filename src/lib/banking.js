@@ -378,6 +378,26 @@ export async function adminCreateUser(state, form) {
   return { ok: true, state: next, message: 'User created successfully' };
 }
 
+export function adminSuspendUser(state, userId) {
+  const next = clone(state);
+  const user = next.users.find((u) => u.id === Number(userId));
+  if (!user) return { ok: false, errors: ['User not found.'], state };
+  user.status = 0;
+  user.suspendedAt = nowIso();
+  user.updatedAt = nowIso();
+  return { ok: true, state: next, message: `Account suspended for ${user.name}.` };
+}
+
+export function adminUnsuspendUser(state, userId) {
+  const next = clone(state);
+  const user = next.users.find((u) => u.id === Number(userId));
+  if (!user) return { ok: false, errors: ['User not found.'], state };
+  user.status = 1;
+  user.suspendedAt = null;
+  user.updatedAt = nowIso();
+  return { ok: true, state: next, message: `Account reactivated for ${user.name}.` };
+}
+
 export function adminResetPassword(state, userId, newPassword) {
   const next = clone(state);
   const user = next.users.find((u) => u.id === Number(userId));

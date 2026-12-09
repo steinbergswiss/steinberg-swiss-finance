@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../../lib/store.jsx';
-import { adminCreateUser, adminDeleteUser, adminResetPassword, adminUpdateUser } from '../../lib/banking.js';
+import { adminCreateUser, adminDeleteUser, adminResetPassword, adminSuspendUser, adminUnsuspendUser, adminUpdateUser } from '../../lib/banking.js';
 import { formatDate } from '../../lib/format.js';
 import { compressAndUploadImage } from '../../lib/uploadImage.js';
 import { sendEmail } from '../../lib/mailer.js';
@@ -101,6 +101,12 @@ export default function AdminUsers() {
     apply(adminDeleteUser(state, u.id));
   };
 
+  const toggleSuspend = (u) => {
+    const suspending = Number(u.status) === 1;
+    if (!window.confirm(suspending ? `Suspend ${u.name}? They will see "Your account has been suspended, please contact support" and be signed out.` : `Reactivate ${u.name}?`)) return;
+    apply(suspending ? adminSuspendUser(state, u.id) : adminUnsuspendUser(state, u.id));
+  };
+
   const resetPassword = (u) => {
     if (!window.confirm(`Reset the password for ${u.name}? A new password will be shown once.`)) return;
     const newPassword = Math.random().toString(36).slice(2, 10);
@@ -163,6 +169,7 @@ export default function AdminUsers() {
                 <td className="text-right nowrap">
                   <button className="btn btn-ghost btn-sm" onClick={() => open(u)}>Edit</button>{' '}
                   <button className="btn btn-ghost btn-sm" onClick={() => resetPassword(u)}>Reset password</button>{' '}
+                  <button className={Number(u.status) === 1 ? 'btn btn-warning-soft btn-sm' : 'btn btn-success btn-sm'} onClick={() => toggleSuspend(u)}>{Number(u.status) === 1 ? 'Suspend' : 'Unsuspend'}</button>{' '}
                   <button className="btn btn-danger-soft btn-sm" onClick={() => remove(u)}>Delete</button>
                 </td>
               </tr>
