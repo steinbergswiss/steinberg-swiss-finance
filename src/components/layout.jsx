@@ -168,10 +168,13 @@ export function AppShell({ role }) {
     let tries = 0;
     const timer = setInterval(() => {
       tries += 1;
-      const api = window.Tawk_API;
-      if (api && typeof api.hideWidget === 'function' && typeof api.showWidget === 'function') {
-        if (role === 'admin') api.hideWidget();
-        else api.showWidget();
+      if (typeof window.smartsupp === 'function') {
+        try {
+          if (role === 'admin') window.smartsupp('chat:hide');
+          else window.smartsupp('chat:show');
+        } catch {
+          /* ignore */
+        }
         clearInterval(timer);
       } else if (tries > 40) {
         clearInterval(timer);
