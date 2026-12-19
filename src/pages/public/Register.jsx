@@ -166,7 +166,7 @@ export default function Register() {
               <input type="checkbox" checked={form.agree} onChange={set('agree')} />
               <span>
                 I agree with the <span className="text-bold">privacy policy</span> and{' '}
-                <span className="text-bold">terms of use</span>. This is a showcase — no real agreement is formed.
+                <span className="text-bold">terms of use</span>.
               </span>
             </label>
             {errFor('You must agree') && <div className="field-error mg-bottom-16">{errFor('You must agree')}</div>}

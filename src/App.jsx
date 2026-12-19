@@ -95,9 +95,10 @@ export default function App() {
       </Route>
 
       {/* Customer portal — customer role only */}
-      <Route element={<RequireRole role="customer" />}>
-        <Route path="/app" element={<AppShell role="customer" />}>
+      <Route path="/app" element={<RequireRole role="customer" />}>
+        <Route element={<AppShell role="customer" />}>
           <Route index element={<Dashboard />} />
+          <Route path="dashboard" element={<Navigate to="/app" replace />} />
           <Route path="accounts" element={<Accounts />} />
           <Route path="transactions" element={<Transactions />} />
           <Route path="transactions/:id" element={<TransactionDetail />} />
@@ -114,9 +115,10 @@ export default function App() {
       </Route>
 
       {/* Admin console — admin role only */}
-      <Route element={<RequireRole role="admin" />}>
-        <Route path="/admin" element={<AppShell role="admin" />}>
+      <Route path="/admin" element={<RequireRole role="admin" />}>
+        <Route element={<AppShell role="admin" />}>
           <Route index element={<AdminDashboard />} />
+          <Route path="dashboard" element={<Navigate to="/admin" replace />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="accounts" element={<AdminAccounts />} />
           <Route path="deposits" element={<AdminDeposits />} />

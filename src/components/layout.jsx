@@ -242,9 +242,15 @@ export function PublicLayout() {
 // Role separation: a customer session can never open admin routes and vice
 // versa. This mirrors the PHP 'admin' / 'customer' middleware groups.
 export function RequireRole({ role }) {
-  const { session, notify } = useStore();
+  const { session, currentUser, signOut, notify } = useStore();
   const location = useLocation();
   const denied = session && session.role !== role;
+
+  // A stale session whose user no longer exists must be cleared instead of
+  // crashing the protected pages (white screen on refresh).
+  useEffect(() => {
+    if (session && !currentUser) signOut();
+  }, [session, currentUser, signOut]);
 
   // Notify in an effect — never setState during render.
   useEffect(() => {
@@ -257,7 +263,7 @@ export function RequireRole({ role }) {
     );
   }, [denied, notify, role]);
 
-  if (!session) {
+  if (!session || !currentUser) {
     return <Navigate to="/signin" state={{ from: location.pathname }} replace />;
   }
   if (denied) {
