@@ -6,3 +6,5 @@ dist/
 # local scratch files
 login_info.txt
 /.gh*.json
+
+HOSTING-ARCHITECTURE.md
