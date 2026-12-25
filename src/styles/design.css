@@ -599,3 +599,30 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 @media (max-width: 767px) {
   .footer-grid { grid-template-columns: 1fr; gap: 24px; }
 }
+/* Small, inconspicuous WhatsApp chat bubble (bottom-left) */
+.wa-bubble {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  z-index: 9998;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(10, 16, 35, 0.18);
+  opacity: 0.72;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.wa-bubble:hover, .wa-bubble:focus-visible {
+  opacity: 1;
+  transform: scale(1.06);
+}
+.wa-bubble svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
